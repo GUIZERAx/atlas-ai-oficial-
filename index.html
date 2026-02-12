@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas  Analyzer v1.0 - Professional Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-green: #00ff41;
+            --neon-red: #ff0040;
+            --neon-blue: #00d4ff;
+            --neon-yellow: #ffff00;
+            --dark-bg: #0a0e17;
+            --card-bg: #131824;
+            --border-glow: rgba(0, 255, 65, 0.3);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, #0a0e17 0%, #1a1f35 50%, #0a0e17 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 65, 0.03) 2px, rgba(0, 255, 65, 0.03) 4px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* === AUTENTICAÇÃO === */
+        .auth-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #0a0e17 0%, #1a1f35 50%, #0a0e17 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .auth-container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .logo-icon {
+            font-size: 5em;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 30px var(--neon-green));
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .auth-logo h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3em;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--neon-green), var(--neon-blue));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s linear infinite;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            margin-bottom: 10px;
+        }
+
+        .auth-subtitle {
+            font-size: 1em;
+            color: var(--neon-blue);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.1), transparent);
+            animation: authSweep 3s linear infinite;
+        }
+
+        @keyframes authSweep {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .auth-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8em;
+            color: var(--neon-green);
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-description {
+            text-align: center;
+            color: #7a8aa8;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .input-token-group {
+            position: relative;
+            z-index: 1;
+        }
+
+        .input-token-group input {
+            width: 100%;
+            padding: 18px;
+            background: rgba(10, 14, 23, 0.8);
+            border: 2px solid rgba(0, 255, 65, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.2em;
+            font-family: 'Orbitron', monospace;
+            letter-spacing: 4px;
+            text-align: center;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .input-token-group input:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+
+        .btn-auth {
+            width: 100%;
+            background: linear-gradient(45deg, #00ff41, #00d4ff);
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', sans-serif;
+            color: #0a0e17;
+            box-shadow: 0 5px 25px rgba(0, 255, 65, 0.4);
+        }
+
+        .btn-auth:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(0, 255, 65, 0.6);
+        }
+
+        .btn-auth:active {
+            transform: translateY(-1px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* === HEADER === */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5em;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--neon-green), var(--neon-blue));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s linear infinite;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: var(--neon-blue);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* === STATS GRID === */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-glow);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 255, 65, 0.3);
+            border-color: var(--neon-green);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #7a8aa8;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-green);
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+        }
+
+        /* === MAIN CARD === */
+        .main-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8em;
+            color: var(--neon-green);
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        /* === INPUT === */
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 1.1em;
+            color: var(--neon-blue);
+            margin-bottom: 10px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 18px;
+            background: rgba(10, 14, 23, 0.8);
+            border: 2px solid rgba(0, 255, 65, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.3em;
+            font-family: 'Orbitron', monospace;
+            letter-spacing: 8px;
+            text-align: center;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+
+        .input-hint {
+            font-size: 0.9em;
+            color: #7a8aa8;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        /* === BUTTON === */
+        .btn-analyze {
+            width: 100%;
+            background: linear-gradient(45deg, #00ff41, #00d4ff);
+            border: none;
+            padding: 20px;
+            font-size: 1.3em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', sans-serif;
+            color: #0a0e17;
+            box-shadow: 0 5px 25px rgba(0, 255, 65, 0.4);
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(0, 255, 65, 0.6);
+        }
+
+        .btn-analyze:active {
+            transform: translateY(-1px);
+        }
+
+        /* === HISTORY DISPLAY === */
+        .history-display {
+            display: none;
+            margin-bottom: 30px;
+        }
+
+        .history-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(10, 14, 23, 0.6);
+            border-radius: 15px;
+            border: 2px solid rgba(0, 255, 65, 0.2);
+        }
+
+        .history-item {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1em;
+            font-family: 'Orbitron', sans-serif;
+            border: 2px solid;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            transform: scale(1.15);
+        }
+
+        .history-item.casa {
+            background: rgba(0, 255, 65, 0.2);
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+
+        .history-item.visitante {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: var(--neon-blue);
+            color: var(--neon-blue);
+        }
+
+        .history-item.empate {
+            background: rgba(255, 255, 0, 0.2);
+            border-color: var(--neon-yellow);
+            color: var(--neon-yellow);
+        }
+
+        /* === PREDICTION BOX === */
+        .prediction-box {
+            display: none;
+            background: var(--card-bg);
+            border: 2px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .prediction-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .prediction-label {
+            font-size: 1.2em;
+            color: #7a8aa8;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .prediction-value {
+            font-size: 4em;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-green);
+            text-shadow: 0 0 30px rgba(0, 255, 65, 0.6);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* === CONFIDENCE BARS === */
+        .confidence-section {
+            margin: 30px 0;
+        }
+
+        .confidence-item {
+            margin-bottom: 20px;
+        }
+
+        .confidence-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .confidence-bar-container {
+            height: 35px;
+            background: rgba(10, 14, 23, 0.8);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .confidence-bar {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            transition: width 1s ease;
+            position: relative;
+        }
+
+        .confidence-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                left: -100%;
+            }
+            100% {
+                left: 100%;
+            }
+        }
+
+        .confidence-bar.casa {
+            background: linear-gradient(90deg, var(--neon-green), #00cc33);
+        }
+
+        .confidence-bar.visitante {
+            background: linear-gradient(90deg, var(--neon-blue), #0099cc);
+        }
+
+        .confidence-bar.empate {
+            background: linear-gradient(90deg, var(--neon-yellow), #cccc00);
+        }
+
+        /* === WIN RATES === */
+        .win-rates {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .win-rate-item {
+            background: rgba(10, 14, 23, 0.6);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .win-rate-label {
+            font-size: 0.9em;
+            color: #7a8aa8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .win-rate-value {
+            font-size: 2em;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* === PATTERNS === */
+        .patterns-section {
+            background: rgba(10, 14, 23, 0.6);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 2px solid rgba(0, 255, 65, 0.2);
+        }
+
+        .patterns-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3em;
+            color: var(--neon-blue);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .pattern-item {
+            padding: 12px 18px;
+            margin: 10px 0;
+            background: rgba(0, 255, 65, 0.1);
+            border-left: 4px solid var(--neon-green);
+            border-radius: 5px;
+            font-size: 1em;
+            line-height: 1.6;
+        }
+
+        /* === ALERT === */
+        .alert {
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: 600;
+            font-size: 1.2em;
+            text-align: center;
+            border: 2px solid;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .alert.success {
+            background: rgba(0, 255, 65, 0.15);
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+
+        .alert.warning {
+            background: rgba(255, 255, 0, 0.15);
+            border-color: var(--neon-yellow);
+            color: var(--neon-yellow);
+        }
+
+        .alert.danger {
+            background: rgba(255, 0, 64, 0.15);
+            border-color: var(--neon-red);
+            color: var(--neon-red);
+        }
+
+        /* === GALE INFO === */
+        .gale-info {
+            display: none;
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.1), rgba(0, 212, 255, 0.1));
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 2px solid var(--neon-green);
+        }
+
+        .gale-recommendation {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5em;
+            font-weight: 900;
+            text-align: center;
+            color: var(--neon-green);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+        }
+
+        .gale-details {
+            text-align: center;
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #fff;
+        }
+
+        /* === RESULT BUTTONS === */
+        .result-buttons {
+            display: none;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+            
+        }
+
+        .btn-result {
+            padding: 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+        }
+
+        .btn-green {
+            background: linear-gradient(45deg, var(--neon-green), #00cc33);
+            color: #0a0e17;
+            box-shadow: 0 5px 20px rgba(0, 255, 65, 0.4);
+        }
+
+        .btn-green:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.6);
+        }
+
+        .btn-green-g2 {
+            background: linear-gradient(45deg, #00cc33, #009922);
+            color: #fff;
+            box-shadow: 0 5px 20px rgba(0, 204, 51, 0.4);
+        }
+
+        .btn-green-g2:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 204, 51, 0.6);
+        }
+
+        .btn-red {
+            background: linear-gradient(45deg, var(--neon-red), #cc0033);
+            color: #fff;
+            box-shadow: 0 5px 20px rgba(255, 0, 64, 0.4);
+        }
+
+        .btn-red:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 0, 64, 0.6);
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5em;
+                letter-spacing: 4px;
+            }
+
+            .subtitle {
+                font-size: 1em;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .stat-value {
+                font-size: 2em;
+            }
+
+            .prediction-value {
+                font-size: 3em;
+            }
+
+            .win-rates {
+                grid-template-columns: 1fr;
+            }
+
+            .main-card {
+                padding: 25px;
+            }
+
+            .gale-recommendation {
+                font-size: 1.8em;
+            }
+
+            .result-buttons {
+                grid-template-columns: 1fr;
+                
+            }
+            
+        }
+
+        /* === LOADING === */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--neon-green);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.2em;
+            color: var(--neon-green);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+        }
+
+        /* === HISTÓRICO DE ENTRADAS === */
+        .entry-history-item {
+            background: rgba(10, 14, 23, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 20px;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .entry-history-item:hover {
+            transform: translateX(5px);
+            border-color: var(--neon-green);
+        }
+
+        .entry-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--neon-blue);
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .entry-info {
+            flex: 1;
+        }
+
+        .entry-prediction {
+            font-size: 1.3em;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 8px;
+        }
+
+        .entry-details {
+            font-size: 0.95em;
+            color: #7a8aa8;
+            line-height: 1.6;
+        }
+
+        .entry-result {
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .result-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1em;
+            letter-spacing: 2px;
+        }
+
+        .result-badge.green {
+            background: linear-gradient(45deg, var(--neon-green), #00cc33);
+            color: #0a0e17;
+            box-shadow: 0 5px 20px rgba(0, 255, 65, 0.4);
+        }
+
+        .result-badge.red {
+            background: linear-gradient(45deg, var(--neon-red), #cc0033);
+            color: #fff;
+            box-shadow: 0 5px 20px rgba(255, 0, 64, 0.4);
+        }
+
+        .result-badge.pending {
+            background: rgba(255, 255, 255, 0.1);
+            color: #7a8aa8;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 40px;
+            color: #7a8aa8;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 768px) {
+            .entry-history-item {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .entry-number {
+                min-width: auto;
+            }
+
+            .entry-result {
+                min-width: auto;
+            }
+        }
+    
+/* === PAINEL ADMIN === */
+.admin-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    border: 3px solid var(--neon-yellow);
+    color: #000;
+    font-size: 2em;
+    cursor: pointer;
+    z-index: 1000;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+    transition: all 0.3s ease;
+}
+
+.admin-btn:hover { transform: scale(1.1) rotate(20deg); }
+
+.admin-panel {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 9999;
+    overflow-y: auto;
+    padding: 40px 20px;
+}
+
+.admin-content {
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    border: 2px solid var(--neon-yellow);
+    border-radius: 15px;
+    padding: 40px;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+.admin-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2em;
+    color: var(--neon-yellow);
+}
+
+.admin-close {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--neon-red);
+    border: none;
+    color: #fff;
+    font-size: 1.5em;
+    cursor: pointer;
+}
+
+.admin-form {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 30px;
+    border-radius: 10px;
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <!-- Tela de Autenticação -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <div class="logo-icon">⚡</div>
+                <h1>Atlas Ai</h1>
+                <div class="auth-subtitle">Professional Analyzer v1.0</div>
+            </div>
+            
+            <div class="auth-card">
+                <div class="auth-title">Acesso Restrito</div>
+                <div class="auth-description">Insira o token de acesso para continuar</div>
+                
+                <div class="input-token-group">
+                    <input 
+                        type="password" 
+                        id="tokenInput" 
+                        placeholder="TOKEN"
+                        maxlength="20"
+                    >
+                    <button class="btn-auth" onclick="validateToken()">
+                        ACESSAR SISTEMA
+                    </button>
+                </div>
+                
+                <div id="errorMessage" style="display: none; color: var(--neon-red); text-align: center; margin-top: 15px; font-weight: 600;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="mainApp" style="display: none;">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">⚡ Atlas Ai ⚡</div>
+            <div class="subtitle">Professional Analyzer v1.0</div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Green</div>
+                <div class="stat-value" id="greenCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Red</div>
+                <div class="stat-value" id="redCount" style="color: var(--neon-red);">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Win Rate</div>
+                <div class="stat-value" id="winRate">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">ROI</div>
+                <div class="stat-value" id="roiValue">0%</div>
+            </div>
+        </div>
+
+        <!-- Main Card -->
+        <div class="main-card">
+            <h2 class="card-title">🎯 Insira o Histórico</h2>
+            
+            <div class="input-group">
+                <label>Histórico do Jogo</label>
+                <input 
+                    type="text" 
+                    id="gameHistory" 
+                    placeholder="Ex: CCVECVVECC"
+                    maxlength="200"
+                >
+                <div class="input-hint">C = Casa | V = Visitante | E = Empate</div>
+            </div>
+
+            <button class="btn-analyze" onclick="analyzeGame()">
+                ANALISAR JOGO
+            </button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div class="loading-text">Analisando padrões...</div>
+            </div>
+        </div>
+
+        <!-- History Display -->
+        <div class="history-display" id="historyDisplay">
+            <div class="main-card">
+                <h2 class="card-title">📊 Histórico Visualizado</h2>
+                <div class="history-container" id="historyItems"></div>
+            </div>
+        </div>
+
+        <!-- Prediction Box -->
+        <div class="prediction-box" id="predictionBox">
+            <div class="prediction-header">
+                <div class="prediction-label">Entrada Recomendada (G1)</div>
+                <div class="prediction-value" id="predictionResult">-</div>
+            </div>
+
+            <!-- Alert Box -->
+            <div id="alertBox"></div>
+
+            <!-- Win Rates (Taxas Históricas) -->
+            <div class="win-rates">
+                <div class="win-rate-item">
+                    <div class="win-rate-label">🏠 Casa</div>
+                    <div class="win-rate-value" id="casaHistorico" style="color: var(--neon-green);">0%</div>
+                </div>
+                <div class="win-rate-item">
+                    <div class="win-rate-label">✈️ Visitante</div>
+                    <div class="win-rate-value" id="visitanteHistorico" style="color: var(--neon-blue);">0%</div>
+                </div>
+                <div class="win-rate-item">
+                    <div class="win-rate-label">🤝 Empate</div>
+                    <div class="win-rate-value" id="empateHistorico" style="color: var(--neon-yellow);">0%</div>
+                </div>
+            </div>
+
+            <!-- Patterns -->
+            <div class="patterns-section">
+                <div class="patterns-title">🔍 Análise Detalhada</div>
+                <div id="patterns"></div>
+            </div>
+
+            <!-- Gale Info -->
+            <div class="gale-info" id="galeInfo">
+                <div class="gale-recommendation" id="galeRecommendation">ENTRADA DIRETA (G1)</div>
+                <div class="gale-details" id="galeDetails"></div>
+            </div>
+
+            <!-- Result Buttons -->
+            <div class="result-buttons" id="resultButtons">
+    <button class="btn-result btn-green" onclick="addGreen('G')">
+        ✅ GREEN
+    </button>
+
+    <button class="btn-result btn-green-g2" onclick="addGreen('G1')">
+        ✅ GREEN G1
+    </button>
+
+    <button class="btn-result btn-green-g2" onclick="addGreen('EMPATE')">
+        🤝 GREEN EMPATE 11x
+    </button>
+
+    <button class="btn-result btn-red" onclick="addRed()">
+        ❌ RED
+    </button>
+</div>
+        </div>
+
+        <!-- Histórico de Entradas -->
+        <div class="main-card" id="entryHistoryCard" style="display: none;">
+            <h2 class="card-title">📋 Histórico de Entradas</h2>
+            <div id="entryHistoryList"></div>
+        </div>
+    </div>
+
+    <script>
+        // === CONFIGURAÇÃO SUPABASE ===
+        const SUPABASE_URL = 'https://yckatpmlfprbaawyfbfh.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlja2F0cG1sZnByYmFhd3lmYmZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAzMjM2ODQsImV4cCI6MjA4NTg5OTY4NH0.5zdiEmdGU-f-zs-WAa4wf9tulOv7ntKwXwG5rUu5ctY';
+        let dbClient = null;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                if (window.supabase) {
+                    dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                    console.log('✅ Database conectado!');
+                }
+            }, 500);
+        });
+        
+        const ADMIN_PASSWORD = 'KRATOS2025'; // Senha do painel admin
+
+        async function validateToken() {
+            const input = document.getElementById('tokenInput').value.toUpperCase().trim();
+            const errorMessage = document.getElementById('errorMessage');
+            
+            if (!input) {
+                errorMessage.textContent = 'Digite um token!';
+                errorMessage.style.display = 'block';
+                return;
+            }
+            
+            if (!dbClient) {
+                errorMessage.textContent = '⏳ Carregando...';
+                errorMessage.style.display = 'block';
+                setTimeout(validateToken, 1000);
+                return;
+            }
+            
+            try {
+                const { data, error } = await dbClient
+                    .from('tokens')
+                    .select('*')
+                    .eq('token_code', input)
+                    .eq('ativo', true)
+                    .single();
+                
+                if (error || !data) {
+                    errorMessage.textContent = '❌ Token inválido!';
+                    errorMessage.style.display = 'block';
+                    document.getElementById('tokenInput').value = '';
+                    document.getElementById('tokenInput').style.borderColor = 'var(--neon-red)';
+                    setTimeout(() => {
+                        document.getElementById('tokenInput').style.borderColor = 'rgba(0, 255, 65, 0.3)';
+                        errorMessage.style.display = 'none';
+                    }, 3000);
+                    return;
+                }
+                
+                const hoje = new Date();
+                const expira = new Date(data.expiracao);
+                
+                if (hoje > expira) {
+                    errorMessage.textContent = '⏰ Token expirado!';
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+                
+                if (data.limite_uso && data.uso_atual >= data.limite_uso) {
+                    errorMessage.textContent = '📊 Limite atingido!';
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+                
+                localStorage.setItem('atlasToken', input);
+                localStorage.setItem('atlasTokenExpiry', expira.getTime());
+                
+                if (data.limite_uso) {
+                    await dbClient.rpc('increment_token_usage', { token_code_param: input });
+                }
+                
+                document.getElementById('authScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                showToast('✅ Bem-vindo, ' + data.nome + '!', 'success');
+                
+            } catch (err) {
+                console.error(err);
+                errorMessage.textContent = '❌ Erro ao validar!';
+                errorMessage.style.display = 'block';
+            }
+        }
+
+        // Permitir Enter para validar
+        document.addEventListener('DOMContentLoaded', function() {
+            const tokenInput = document.getElementById('tokenInput');
+            if (tokenInput) {
+                tokenInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        validateToken();
+                    }
+                });
+            }
+        });
+
+        // === VARIÁVEIS GLOBAIS ===
+        let greenCount = 0;
+        let redCount = 0;
+        let entryHistory = []; // Histórico de todas as entradas
+        let currentEntry = null; // Entrada atual aguardando resultado
+
+        // === FUNÇÃO PRINCIPAL DE ANÁLISE ===
+        async function analyzeGame() {
+            const input = document.getElementById('gameHistory').value.toUpperCase().trim();
+            
+            if (!input) {
+                showToast('⚠️ Digite o histórico do jogo!', 'warning');
+                return;
+            }
+
+            if (!/^[CVE]+$/.test(input)) {
+                showToast('⚠️ Use apenas C, V ou E!', 'warning');
+                return;
+            }
+
+            if (input.length < 10) {
+                showToast('⚠️ Mínimo 10 resultados!', 'warning');
+                return;
+            }
+
+            // Mostrar loading
+            document.getElementById('loading').style.display = 'block';
+
+            // Simular processamento
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            // Ocultar loading
+            document.getElementById('loading').style.display = 'none';
+
+            // Executar análise
+            const analysis = analyzePatterns(input);
+            displayResults(analysis, input);
+        }
+
+        // === ANÁLISE DE PADRÕES MELHORADA ===
+        function analyzePatterns(history) {
+            const length = history.length;
+            const last10 = history.slice(-10);
+            const last20 = history.slice(-20);
+            
+            // Contadores
+            let casaCount = 0, visitanteCount = 0, empateCount = 0;
+            for (let char of history) {
+                if (char === 'C') casaCount++;
+                else if (char === 'V') visitanteCount++;
+                else if (char === 'E') empateCount++;
+            }
+
+            const total = casaCount + visitanteCount + empateCount;
+            const casaPercent = ((casaCount / total) * 100).toFixed(1);
+            const visitantePercent = ((visitanteCount / total) * 100).toFixed(1);
+            const empatePercent = ((empateCount / total) * 100).toFixed(1);
+
+            // Análise de sequências
+            const casaSeq = (history.match(/C+/g) || []).map(s => s.length);
+            const visitanteSeq = (history.match(/V+/g) || []).map(s => s.length);
+            const empateSeq = (history.match(/E+/g) || []).map(s => s.length);
+
+            const maxCasaSeq = Math.max(...casaSeq, 0);
+            const maxVisitanteSeq = Math.max(...visitanteSeq, 0);
+            const maxEmpateSeq = Math.max(...empateSeq, 0);
+
+            // Padrões nos últimos 10
+            const casaLast10 = (last10.match(/C/g) || []).length;
+            const visitanteLast10 = (last10.match(/V/g) || []).length;
+            const empateLast10 = (last10.match(/E/g) || []).length;
+
+            // Análise de tendência (últimos 5)
+            const last5 = history.slice(-5);
+            const casaLast5 = (last5.match(/C/g) || []).length;
+            const visitanteLast5 = (last5.match(/V/g) || []).length;
+            const empateLast5 = (last5.match(/E/g) || []).length;
+
+            // Análise de alternância
+            let alternacoes = 0;
+            for (let i = 1; i < history.length; i++) {
+                if (history[i] !== history[i-1]) alternacoes++;
+            }
+            const taxaAlternancia = (alternacoes / (history.length - 1)) * 100;
+
+            // === SISTEMA DE PONTUAÇÃO MELHORADO ===
+            let scores = {
+                casa: 0,
+                visitante: 0,
+                empate: 0
+            };
+
+            // 1. Taxa histórica geral (peso 25)
+            scores.casa += (parseFloat(casaPercent) / 100) * 25;
+            scores.visitante += (parseFloat(visitantePercent) / 100) * 25;
+            scores.empate += (parseFloat(empatePercent) / 100) * 25;
+
+            // 2. Desempenho recente - últimos 10 (peso 30)
+            scores.casa += (casaLast10 / 10) * 30;
+            scores.visitante += (visitanteLast10 / 10) * 30;
+            scores.empate += (empateLast10 / 10) * 30;
+
+            // 3. Tendência forte - últimos 5 (peso 20)
+            scores.casa += (casaLast5 / 5) * 20;
+            scores.visitante += (visitanteLast5 / 5) * 20;
+            scores.empate += (empateLast5 / 5) * 20;
+
+            // 4. Análise de sequências (peso 15)
+            if (maxCasaSeq >= 3) scores.casa += 15;
+            if (maxVisitanteSeq >= 3) scores.visitante += 15;
+            if (maxEmpateSeq >= 2) scores.empate += 10; // Empate precisa sequência menor
+
+            // 5. Último resultado (peso 10) - Lei da compensação
+            const lastResult = history[history.length - 1];
+            if (lastResult === 'C') {
+                scores.visitante += 10;
+                scores.empate += 5;
+            } else if (lastResult === 'V') {
+                scores.casa += 10;
+                scores.empate += 5;
+            } else if (lastResult === 'E') {
+                scores.casa += 8;
+                scores.visitante += 8;
+            }
+
+            // === CRITÉRIOS RIGOROSOS PARA EMPATE ===
+            // Empate só é recomendado se:
+            let empateQualificado = false;
+            
+            if (empateCount >= 3) { // Precisa ter pelo menos 3 empates no histórico
+                const empateRecentePercent = (empateLast10 / 10) * 100;
+                const empateTendenciaPercent = (empateLast5 / 5) * 100;
+                
+                // Condições para empate ser válido:
+                if (
+                    parseFloat(empatePercent) >= 18 && // Taxa geral de empate alta (18%+)
+                    empateRecentePercent >= 20 && // Empate frequente recentemente (20%+)
+                    empateTendenciaPercent >= 20 && // Tendência de empate (20%+)
+                    maxEmpateSeq >= 2 // Teve pelo menos 1 sequência de 2 empates
+                ) {
+                    empateQualificado = true;
+                } else {
+                    // Se não qualificar, penaliza o empate fortemente
+                    scores.empate = scores.empate * 0.3; // Reduz score do empate em 70%
+                }
+            } else {
+                // Menos de 3 empates = empate não é opção
+                scores.empate = scores.empate * 0.2; // Reduz drasticamente
+            }
+
+            // Normalizar scores para 100%
+            const totalScore = scores.casa + scores.visitante + scores.empate;
+            const confidence = {
+                casa: ((scores.casa / totalScore) * 100).toFixed(1),
+                visitante: ((scores.visitante / totalScore) * 100).toFixed(1),
+                empate: ((scores.empate / totalScore) * 100).toFixed(1)
+            };
+
+            // Determinar predição (sempre G1 = entrada direta)
+            let prediction = 'CASA';
+            let maxConfidence = parseFloat(confidence.casa);
+
+            if (parseFloat(confidence.visitante) > maxConfidence) {
+                prediction = 'VISITANTE';
+                maxConfidence = parseFloat(confidence.visitante);
+            }
+            
+            // Só considera empate se realmente qualificado
+            if (empateQualificado && parseFloat(confidence.empate) > maxConfidence) {
+                prediction = 'EMPATE';
+                maxConfidence = parseFloat(confidence.empate);
+            }
+
+            // === ANÁLISES COMPLEMENTARES ===
+            const reasoning = [];
+
+            // Análise principal
+            reasoning.push(`📊 Taxa global: Casa ${casaPercent}%, Visitante ${visitantePercent}%, Empate ${empatePercent}%`);
+            
+            // Tendência recente
+            reasoning.push(`📈 Últimos 10 jogos: ${casaLast10}C, ${visitanteLast10}V, ${empateLast10}E`);
+            reasoning.push(`🔥 Últimos 5 jogos: ${casaLast5}C, ${visitanteLast5}V, ${empateLast5}E`);
+
+            // Sequências
+            if (maxCasaSeq >= 3) reasoning.push(`⚡ Casa teve sequência de ${maxCasaSeq} vitórias - padrão forte`);
+            if (maxVisitanteSeq >= 3) reasoning.push(`⚡ Visitante teve sequência de ${maxVisitanteSeq} vitórias - padrão forte`);
+            if (maxEmpateSeq >= 2) reasoning.push(`⚡ Empate teve sequência de ${maxEmpateSeq} - atenção`);
+
+            // Alternância
+            if (taxaAlternancia > 60) {
+                reasoning.push(`🔄 Alta alternância (${taxaAlternancia.toFixed(1)}%) - jogo imprevisível`);
+            } else if (taxaAlternancia < 40) {
+                reasoning.push(`📌 Baixa alternância (${taxaAlternancia.toFixed(1)}%) - tendência a repetir`);
+            }
+
+            // Análise do último resultado
+            if (lastResult === 'C') {
+                reasoning.push(`🎯 Último foi Casa - lei da compensação favorece Visitante/Empate`);
+            } else if (lastResult === 'V') {
+                reasoning.push(`🎯 Último foi Visitante - lei da compensação favorece Casa/Empate`);
+            } else {
+                reasoning.push(`🎯 Último foi Empate - próximo tende a ser Casa ou Visitante`);
+            }
+
+            // Análise de momentum
+            if (casaLast5 >= 3) {
+                reasoning.push(`💪 Casa com momentum forte nos últimos 5`);
+            }
+            if (visitanteLast5 >= 3) {
+                reasoning.push(`💪 Visitante com momentum forte nos últimos 5`);
+            }
+
+            // Aviso sobre empate
+            if (!empateQualificado && empateCount > 0) {
+                reasoning.push(`⚠️ Empate não qualificado: taxa baixa ou padrão fraco`);
+            } else if (empateQualificado) {
+                reasoning.push(`✅ Empate qualificado: padrão consistente detectado`);
+            }
+
+            return {
+                prediction,
+                confidence,
+                maxConfidence,
+                reasoning,
+                stats: {
+                    casaPercent,
+                    visitantePercent,
+                    empatePercent,
+                    maxCasaSeq,
+                    maxVisitanteSeq,
+                    maxEmpateSeq,
+                    taxaAlternancia: taxaAlternancia.toFixed(1)
+                }
+            };
+        }
+
+        // === EXIBIR RESULTADOS ===
+        function displayResults(analysis, history) {
+            const { prediction, confidence, maxConfidence, reasoning, stats } = analysis;
+
+            // Predição
+            let predictionEmoji = '';
+            let predictionColor = '';
+            if (prediction === 'CASA') {
+                predictionEmoji = '🏠';
+                predictionColor = 'var(--neon-green)';
+            } else if (prediction === 'VISITANTE') {
+                predictionEmoji = '✈️';
+                predictionColor = 'var(--neon-blue)';
+            } else {
+                predictionEmoji = '🤝';
+                predictionColor = 'var(--neon-yellow)';
+            }
+
+            let predictionDisplay = '';
+
+if (prediction === 'CASA') {
+    predictionDisplay = 'CASA + Empate';
+} else if (prediction === 'VISITANTE') {
+    predictionDisplay = 'VISITANTE + Empate';
+} else {
+    predictionDisplay = 'EMPATE 11x';
+}
+
+document.getElementById('predictionResult').innerHTML =
+    `${predictionEmoji} ${predictionDisplay}`;
+
+            document.getElementById('predictionResult').style.color = predictionColor;
+
+            // Win rates (taxas históricas reais do histórico)
+            document.getElementById('casaHistorico').textContent = stats.casaPercent + '%';
+            document.getElementById('visitanteHistorico').textContent = stats.visitantePercent + '%';
+            document.getElementById('empateHistorico').textContent = stats.empatePercent + '%';
+
+            // Padrões
+            let patternsHtml = '';
+            reasoning.forEach(r => {
+                patternsHtml += `<div class="pattern-item">${r}</div>`;
+            });
+            document.getElementById('patterns').innerHTML = patternsHtml;
+
+            // Alerta de confiança
+            let alertHtml = '';
+            if (maxConfidence >= 45) {
+                alertHtml = '<div class="alert success">🚀 CONFIANÇA ALTA (' + maxConfidence.toFixed(1) + '%) - ENTRADA G1 FORTE!</div>';
+            } else if (maxConfidence >= 38) {
+                alertHtml = '<div class="alert success">✅ BOA CONFIANÇA (' + maxConfidence.toFixed(1) + '%) - Entrada G1 recomendada</div>';
+            } else if (maxConfidence >= 33) {
+                alertHtml = '<div class="alert warning">⚠️ CONFIANÇA MODERADA (' + maxConfidence.toFixed(1) + '%) - Entrada G1 com cautela</div>';
+            } else {
+                alertHtml = '<div class="alert danger">⛔ BAIXA CONFIANÇA (' + maxConfidence.toFixed(1) + '%) - Aguarde melhor momento</div>';
+            }
+            document.getElementById('alertBox').innerHTML = alertHtml;
+
+            // Gale (sempre G1 = entrada direta)
+            updateGaleRecommendation(maxConfidence, prediction);
+
+            let entradaSugerida = '';
+            
+            if (prediction === 'CASA') {
+                entradaSugerida = 'CASA + EMPATE';
+            } else if (prediction === 'VISITANTE') {
+                entradaSugerida = 'VISITANTE + EMPATE';
+            } else {
+                entradaSugerida = 'EMPATE 11x';
+            }
+
+            // Salvar entrada atual
+            currentEntry = {
+                number: entryHistory.length + 1,
+                prediction: prediction,
+                confidence: maxConfidence,
+                history: history.slice(-20),
+                timestamp: new Date().toLocaleString('pt-BR'),
+                result: null,
+                entradaSugerida: entradaSugerida
+            };
+
+            // Mostrar elementos
+            displayHistory(history);
+            document.getElementById('historyDisplay').style.display = 'block';
+            document.getElementById('predictionBox').style.display = 'block';
+            document.getElementById('resultButtons').style.display = 'grid';
+            document.getElementById('galeInfo').style.display = 'block';
+
+            // Scroll suave para o sinal (predictionBox)
+            setTimeout(() => {
+                const predictionBox = document.getElementById('predictionBox');
+                const yOffset = -100; // Offset para não ficar colado no topo
+                const y = predictionBox.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                window.scrollTo({ top: y, behavior: 'smooth' });
+            }, 300);
+        }
+
+        // === RECOMENDAÇÃO DE GALE (SEMPRE G1) ===
+        function updateGaleRecommendation(confidence, prediction) {
+            let galeText = '';
+            let galeDetails = '';
+
+            if (confidence >= 45) {
+                galeText = '🚀 ENTRADA DIRETA (G1)';
+                galeDetails = `<strong>Confiança ${confidence.toFixed(1)}%</strong> - Entre direto em <strong>${prediction}</strong>. Entrada de alta qualidade!`;
+            } else if (confidence >= 38) {
+                galeText = '✅ ENTRADA DIRETA (G1)';
+                galeDetails = `<strong>Confiança ${confidence.toFixed(1)}%</strong> - Entre em <strong>${prediction}</strong>. Boa oportunidade de entrada!`;
+            } else if (confidence >= 33) {
+                galeText = '⚠️ ENTRADA DIRETA (G1)';
+                galeDetails = `<strong>Confiança ${confidence.toFixed(1)}%</strong> - Entre em <strong>${prediction}</strong> com cautela. Analise bem!`;
+            } else {
+                galeText = '⛔ AGUARDE';
+                galeDetails = `<strong>Confiança baixa (${confidence.toFixed(1)}%)</strong> - Recomendamos aguardar um momento melhor para entrada.`;
+            }
+
+            document.getElementById('galeRecommendation').textContent = galeText;
+            document.getElementById('galeDetails').innerHTML = galeDetails;
+        }
+
+        // === EXIBIR HISTÓRICO ===
+        function displayHistory(history) {
+            const last30 = history.slice(-30);
+            let html = '';
+            
+            for (let char of last30) {
+                let className = '';
+                let display = '';
+                
+                if (char === 'C') {
+                    className = 'casa';
+                    display = 'C';
+                } else if (char === 'V') {
+                    className = 'visitante';
+                    display = 'V';
+                } else if (char === 'E') {
+                    className = 'empate';
+                    display = 'E';
+                }
+                
+                html += `<div class="history-item ${className}">${display}</div>`;
+            }
+            
+            document.getElementById('historyItems').innerHTML = html;
+        }
+
+        // === REGISTRAR RESULTADOS ===
+  function addGreen(tipo) {
+    if (!currentEntry) {
+        showToast('⚠️ Nenhuma entrada para registrar!', 'warning');
+        return;
+    }
+
+    greenCount++;
+    document.getElementById('greenCount').textContent = greenCount;
+
+    currentEntry.result = 'green';
+
+    if (tipo === 'EMPATE') {
+        currentEntry.gale = 'EMPATE 11x';
+        currentEntry.entradaReal = 'EMPATE 11x';
+    } 
+    else if (tipo === 'G1') {
+        currentEntry.gale = 'G1';
+        currentEntry.entradaReal = currentEntry.entradaSugerida;
+    } 
+    else {
+        currentEntry.gale = 'G';
+        currentEntry.entradaReal = currentEntry.entradaSugerida;
+    }
+
+    entryHistory.push({ ...currentEntry });
+    currentEntry = null;
+
+    updateStats();
+    updateEntryHistory();
+
+    showToast('🎉 GREEN registrado!', 'success');
+    setTimeout(voltarParaAnalise, 300);
+}
+
+
+
+        function addRed() {
+            if (!currentEntry) {
+                showToast('⚠️ Nenhuma entrada para registrar!', 'warning');
+                return;
+            }
+
+            redCount++;
+            document.getElementById('redCount').textContent = redCount;
+            
+            // Salvar resultado no histórico
+            currentEntry.result = 'red';
+            currentEntry.gale = null;
+            entryHistory.push({ ...currentEntry });
+            currentEntry = null;
+            
+            updateStats();
+        
+            updateEntryHistory();
+            
+            // Feedback visual
+            const redBtn = document.querySelector('.btn-red');
+            redBtn.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                redBtn.style.transform = 'scale(1)';
+            }, 200);
+            
+            showToast('💔 RED registrado. Próxima você acerta!', 'error');
+            setTimeout(voltarParaAnalise, 300);
+
+        }
+
+        function updateStats() {
+            const total = greenCount + redCount;
+            if (total > 0) {
+                const winRate = ((greenCount / total) * 100).toFixed(1);
+                document.getElementById('winRate').textContent = winRate + '%';
+                
+                const roi = ((greenCount * 2 - total) / total * 100).toFixed(1);
+                document.getElementById('roiValue').textContent = (roi > 0 ? '+' : '') + roi + '%';
+                document.getElementById('roiValue').style.color = roi > 0 ? 'var(--neon-green)' : 'var(--neon-red)';
+            }
+        }
+
+        // === ATUALIZAR HISTÓRICO DE ENTRADAS ===
+        function updateEntryHistory() {
+            const historyCard = document.getElementById('entryHistoryCard');
+            const historyList = document.getElementById('entryHistoryList');
+            
+            if (entryHistory.length === 0) {
+                historyCard.style.display = 'none';
+                return;
+            }
+
+            historyCard.style.display = 'block';
+            
+            let html = '';
+            
+            // Mostrar do mais recente para o mais antigo
+            for (let i = entryHistory.length - 1; i >= 0; i--) {
+                const entry = entryHistory[i];
+                
+                let predictionColor = '';
+                let predictionEmoji = '';
+                
+                if (entry.prediction === 'CASA') {
+                    predictionColor = 'var(--neon-green)';
+                    predictionEmoji = '🏠';
+                } else if (entry.prediction === 'VISITANTE') {
+                    predictionColor = 'var(--neon-blue)';
+                    predictionEmoji = '✈️';
+                } else {
+                    predictionColor = 'var(--neon-yellow)';
+                    predictionEmoji = '🤝';
+                }
+                
+                let resultBadge = '';
+                if (entry.result === 'green') {
+                    const galeText = entry.gale ? ` ${entry.gale}` : '';
+                    resultBadge = `<span class="result-badge green">✅ GREEN${galeText}</span>`;
+                } else if (entry.result === 'red') {
+                    resultBadge = '<span class="result-badge red">❌ RED</span>';
+                } else {
+                    resultBadge = '<span class="result-badge pending">⏳ Aguardando</span>';
+                }
+                
+                html += `
+                    <div class="entry-history-item">
+                        <div class="entry-number">#${entry.number}</div>
+                        <div class="entry-info">
+                            <div class="entry-prediction" style="color: ${predictionColor};">
+                                ${predictionEmoji} ${entry.prediction}
+                            </div>
+                            <div class="entry-details">
+                                📊 Confiança: <strong>${entry.confidence.toFixed(1)}%</strong><br>
+                                🕐 ${entry.timestamp}<br>
+                                📝 Histórico: ${entry.history}
+                                ${entry.entradaReal ? `🎯 Entrada: <strong>${entry.entradaReal}</strong><br>` : ''}
+                            </div>
+                        </div>
+                        <div class="entry-result">
+                            ${resultBadge}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            historyList.innerHTML = html;
+        }
+
+        // === TOAST NOTIFICATIONS ===
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 20px 30px;
+                background: ${type === 'success' ? 'rgba(0, 255, 65, 0.95)' : type === 'error' ? 'rgba(255, 0, 64, 0.95)' : 'rgba(255, 255, 0, 0.95)'};
+                color: #0a0e17;
+                border-radius: 10px;
+                font-weight: 700;
+                font-size: 1.1em;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 10px 40px ${type === 'success' ? 'rgba(0, 255, 65, 0.5)' : type === 'error' ? 'rgba(255, 0, 64, 0.5)' : 'rgba(255, 255, 0, 0.5)'};
+                font-family: 'Orbitron', sans-serif;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 2500);
+        }
+
+        // === ATALHO DE TECLADO ===
+        document.getElementById('gameHistory').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                analyzeGame();
+            }
+        });
+
+        // === ANIMAÇÕES ===
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        console.log('%c⚡ Atlas Ai ANALYZER v1.0 ⚡', 'font-size: 20px; font-weight: bold; color: #00ff41;');
+        console.log('%cSistema carregado com sucesso!', 'color: #00d4ff;');
+
+        function voltarParaAnalise() {
+    const inputBox = document.getElementById('gameHistory');
+    const yOffset = -80;
+    const y = inputBox.getBoundingClientRect().top + window.pageYOffset + yOffset;
+
+    window.scrollTo({
+        top: y,
+        behavior: 'smooth'
+    });
+
+    inputBox.focus();
+
+}
+
+        // === FUNÇÕES PAINEL ADMIN ===
+        function openAdminPanel() {
+            const senha = prompt('🔐 Senha do Admin:');
+            if (senha === ADMIN_PASSWORD) {
+                document.getElementById('adminPanel').style.display = 'block';
+            } else if (senha) {
+                alert('❌ Senha incorreta!');
+            }
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+
+        async function generateAdminToken() {
+            const nome = document.getElementById('adminClientName').value.trim();
+            const tipo = document.getElementById('adminPlanType').value;
+            
+            if (!nome || !tipo) {
+                alert('⚠️ Preencha todos os campos!');
+                return;
+            }
+            
+            // Gerar token único
+            const tokenCode = 'K-' + Math.random().toString(36).substring(2, 12).toUpperCase();
+            
+            // Calcular data de expiração
+            const hoje = new Date();
+            let expira;
+            if (tipo === 'mensal') {
+                expira = new Date();
+                expira.setDate(hoje.getDate() + 30);
+            } else {
+                expira = new Date();
+                expira.setFullYear(hoje.getFullYear() + 10);
+            }
+            
+            const tokenData = {
+                token_code: tokenCode,
+                nome: nome,
+                expiracao: expira.toISOString().split('T')[0],
+                limite_uso: null,
+                uso_atual: 0,
+                tipo: tipo,
+                ativo: true
+            };
+            
+            // Salvar no Supabase
+            if (dbClient) {
+                try {
+                    const { data, error } = await dbClient
+                        .from('tokens')
+                        .insert([tokenData])
+                        .select()
+                        .single();
+                    
+                    if (error) {
+                        alert('❌ Erro ao salvar: ' + error.message);
+                        return;
+                    }
+                    
+                    console.log('✅ Token salvo:', data);
+                } catch (err) {
+                    alert('❌ Erro: ' + err.message);
+                    return;
+                }
+            } else {
+                alert('⏳ Aguarde o banco conectar...');
+                return;
+            }
+            
+            // Mostrar token gerado
+            document.getElementById('adminTokenCode').textContent = tokenCode;
+            document.getElementById('adminGeneratedToken').style.display = 'block';
+            window.lastGeneratedToken = tokenCode;
+            
+            // Limpar campos
+            document.getElementById('adminClientName').value = '';
+            document.getElementById('adminPlanType').value = '';
+        }
+
+        function copyAdminToken() {
+            const token = window.lastGeneratedToken;
+            if (token) {
+                navigator.clipboard.writeText(token).then(() => {
+                    showToast('✅ Token copiado!', 'success');
+                });
+            }
+        }
+    </script>
+
+<!-- Botão Admin -->
+<button class="admin-btn" onclick="openAdminPanel()">👑</button>
+
+<!-- Painel Admin -->
+<div class="admin-panel" id="adminPanel">
+    <div class="admin-content">
+        <div class="admin-header">
+            <h2 class="admin-title">👑 PAINEL ADMIN</h2>
+            <button class="admin-close" onclick="closeAdminPanel()">✕</button>
+        </div>
+        
+        <div class="admin-form">
+            <h3 style="color: var(--neon-green); margin-bottom: 20px;">Gerar Novo Token</h3>
+            
+            <label style="display: block; margin: 10px 0; color: var(--neon-blue);">Nome do Cliente:</label>
+            <input type="text" id="adminClientName" style="width: 100%; padding: 12px; background: rgba(0,0,0,0.5); border: 2px solid rgba(0,255,65,0.3); border-radius: 8px; color: #fff; margin-bottom: 15px;">
+            
+            <label style="display: block; margin: 10px 0; color: var(--neon-blue);">Tipo de Plano:</label>
+            <select id="adminPlanType" style="width: 100%; padding: 12px; background: rgba(0,0,0,0.5); border: 2px solid rgba(0,255,65,0.3); border-radius: 8px; color: #fff; margin-bottom: 15px;">
+                <option value="">Selecione...</option>
+                <option value="mensal">📅 Mensal (30 dias)</option>
+                <option value="vitalicio">💎 Vitalício (10 anos)</option>
+            </select>
+            
+            <button onclick="generateAdminToken()" style="width: 100%; padding: 15px; background: linear-gradient(135deg, var(--neon-green), #00cc35); border: none; border-radius: 10px; color: #000; font-size: 1.2em; font-weight: 900; cursor: pointer; font-family: Orbitron;">🚀 GERAR TOKEN</button>
+            
+            <div id="adminGeneratedToken" style="display: none; margin-top: 20px; padding: 20px; background: rgba(0,255,65,0.1); border: 3px solid var(--neon-green); border-radius: 12px;">
+                <h4 style="color: var(--neon-green); text-align: center;">✅ TOKEN GERADO!</h4>
+                <div id="adminTokenCode" style="font-family: Orbitron; font-size: 1.8em; color: var(--neon-green); text-align: center; padding: 15px; background: rgba(0,0,0,0.5); border-radius: 8px; margin: 15px 0;"></div>
+                <button onclick="copyAdminToken()" style="width: 100%; padding: 12px; background: var(--neon-blue); border: none; border-radius: 8px; color: #000; font-weight: 900; cursor: pointer;">📋 COPIAR</button>
+                <p style="margin-top: 15px; color: var(--neon-green); text-align: center;">✅ Salvo no banco! Cliente já pode usar!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
